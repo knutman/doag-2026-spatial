@@ -31,7 +31,7 @@ Vortrag/
 ├── Folien.html            -- Folien als lokale Webseite; Karten und Abfrageergebnisse kommen live per ORDS
 ├── Folien.pdf             -- dieselben Folien als PDF mit eingefrorenen Ergebnissen, ohne Datenbank lesbar
 ├── start.cmd              -- startet den lokalen Webserver und öffnet die Folien
-└── assets/                -- Bilder und Bibliotheken der Folien (ohne Internetzugriff lauffähig)
+└── assets/                -- Fotos, Szenenbilder, Erzählerstimme und Bibliotheken der Folien (ohne Internetzugriff lauffähig)
 Datenbank/
 ├── 00_zuruecksetzen.sql   -- als SYS: löscht den Benutzer DOAG_SPATIAL samt allen Objekten
 ├── 01_benutzer.sql        -- als SYS: legt den Benutzer DOAG_SPATIAL an (fragt das Kennwort ab)
@@ -65,5 +65,5 @@ Datenbank noch Webserver.
 `Vortrag\start.cmd` starten. Es öffnet die Folien unter `http://localhost:8765/Folien.html`. Als Datei geöffnet
 (Doppelklick auf `Folien.html`) lehnt ORDS die Abrufe ab, weil der Browser dann keine Herkunft mitschickt.
 
-Tasten: Pfeiltasten oder Leertaste blättern, `F` Vollbild, `T` Soll- und Ist-Zeit einblenden,
-`R` Uhr zurücksetzen, `Z` Zaubersprüche hell oder dunkel (der Browser merkt sich die Wahl).
+Tasten: Pfeiltasten oder Leertaste blättern, `F` Vollbild, `Enter` Uhr starten und einblenden
+(zu Beginn des Vortrags), `T` Soll- und Ist-Zeit ein- oder ausblenden, `R` Uhr zurück auf 0:00, `E` Erzähler der Kapitelfolie noch einmal, `Z` Zaubersprüche hell oder dunkel (der Browser merkt sich die Wahl).

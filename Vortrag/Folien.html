@@ -55,7 +55,7 @@
 
   .lead { font-size: 1.3em; color: var(--fg-muted); max-width: 30em; }
   .big  { font-size: 1.3em; line-height: 1.4; }
-  .small { font-size: 0.8em; }
+  .small { font-size: 0.9em; }
   .muted { color: var(--fg-muted); }
 
   .center { text-align: center; align-items: center; }
@@ -91,6 +91,8 @@
   th { background: var(--bg-soft); font-weight: 600; color: var(--fg); }
   td.num { text-align: right; font-variant-numeric: tabular-nums; }
   td.wrap { word-break: break-all; font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; }
+  /* Zeilen abwechselnd hinterlegt */
+  table.wechsel tbody tr:nth-child(odd) td { background: var(--bg-card); }
   /* Spaltenköpfe der Live-Tabellen sind Spaltennamen aus dem SQL und stehen deshalb in Codeschrift */
   .live.table th { font-family: ui-monospace, Consolas, monospace; font-weight: 600; }
 
@@ -148,6 +150,15 @@
     display: flex; align-items: center; justify-content: center; text-align: center;
     font-size: 0.6em; color: var(--fg-muted); padding: 0.5em;
   }
+  /* Kapitelfolie: links Karins Szenenbild, rechts die Szenenleiste mit größerer Schrift und Karte */
+  .slide.kapitelbild { flex-direction: row; align-items: center; gap: 3vw; padding-top: 5vh; }
+  .kapitelbild .szenenbild { height: 80vh; width: auto; flex: none; }
+  .slide.kapitelbild > .szene { position: static; flex: 1; flex-direction: column; gap: 1em; padding: 1em 1.4em;
+                                font-size: 1.25em; }
+  .kapitelbild .szene .kapitel { font-size: 1.25em; margin-bottom: 0.5em; }
+  .kapitelbild .szene p { margin-bottom: 0.6em; line-height: 1.35; }
+  .kapitelbild .szene .dialog { grid-template-columns: 1fr; gap: 0.5em; margin-top: 0.8em; }
+  .kapitelbild .szene .live.map.mini, .kapitelbild .szene .mini-leer { width: 100%; height: 30vh; font-size: 0.7em; }
 
   /* Überschrift der Folie oben in der Mitte, größer als die Überschriften der Blöcke */
   .slide > h2.kopf { position: absolute; top: 4vh; left: 6vw; right: 6vw; text-align: center; margin: 0; font-size: 2.1em; }
@@ -186,12 +197,12 @@
   .hexe::before { content: 'Die Hexe schlägt zu!'; display: block; font-weight: 800; color: #dc2626; }
 
   /* Legende unter einer Karte: je Eintrag ein Farbzeichen und ein Text */
-  .legende { display: flex; flex-wrap: wrap; gap: 0.4em 1.4em; margin: 0.5em 0 0; font-size: 0.75em; color: var(--fg-muted); }
+  .legende { display: flex; flex-wrap: wrap; gap: 0.4em 1.4em; margin: 0.5em 0 0; font-size: 0.85em; color: var(--fg-muted); }
   .legende i { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; margin-right: 0.4em;
                vertical-align: -0.05em; }
 
   .glossary dt { font-weight: 700; margin-top: 0.6em; }
-  .glossary dd { margin: 0.1em 0 0 0; font-size: 0.85em; }
+  .glossary dd { margin: 0.1em 0 0 0; font-size: 0.9em; }
 
   .grid-2 { --spalt: 2em; display: grid; grid-template-columns: 1fr 1fr; gap: var(--spalt); align-items: start; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5em; }
@@ -243,7 +254,7 @@
   }
   .live.map { height: 52vh; }
   .live.map.small { height: 30vh; }
-  .live.map.tall { height: 64vh; }
+  .live.map.tall { height: 74vh; }
   .live.table { padding: 0.2em 0.6em; overflow: auto; max-height: 40vh; }
   .live svg { width: 100%; height: 100%; display: block; }
   .live .offline {
@@ -264,7 +275,7 @@
   }
   .live .reload:hover { opacity: 1; }
   .live-label {
-    font-size: 0.6em; color: var(--fg-muted);
+    font-size: 0.75em; color: var(--fg-muted);
     margin: 0.3em 0 0.8em;
     font-family: ui-monospace, Consolas, monospace;
   }
@@ -277,6 +288,8 @@
   .k-wald         { fill: var(--forest); stroke: var(--forest-line); stroke-width: 2px; fill-rule: evenodd; }
   .k-see          { fill: var(--water); stroke: var(--water-line); stroke-width: 2px; }
   .k-lichtung     { fill: var(--meadow); stroke: var(--meadow-line); stroke-width: 1.5px; stroke-dasharray: 6 4; }
+  .k-land.k-groenland { fill: #0ea5e9; }
+  .k-land.k-demokratische_republik_kongo { fill: #f59e0b; }
   .k-kreis        { fill: rgba(220, 38, 38, 0.25); stroke: #dc2626; stroke-width: 1px; }
   .k-heimweg      { fill: none; stroke: var(--accent); stroke-width: 3px; }
   .k-irrweg       { fill: none; stroke: #7c3aed; stroke-width: 2.5px; }
@@ -310,6 +323,7 @@
     border-radius: 999px; padding: 0.25em 0.9em; font: inherit; font-size: 0.75em; cursor: pointer;
   }
   .button-row button.active, .button-row button:hover { background: var(--accent); color: #fff; }
+  .button-row.untereinander { flex-direction: column; align-items: stretch; }
 
   .schlagwoerter { margin: 0 0 0.6em; font-size: 0.85em; color: var(--accent-deep); min-height: 1.5em; }
 
@@ -423,13 +437,17 @@
   </section>
 
   <!-- ============================================================ -->
-  <!-- 2 - Es war einmal                                     Prolog -->
+  <!-- 2 - Kapitelbild Es war einmal                         Prolog -->
   <!-- ============================================================ -->
-  <section class="slide" data-duration="1:30">
+  <section class="slide kapitelbild" data-duration="0:20">
+    <img class="szenenbild" src="assets/szenen/00_prolog_es_war_einmal.svg" alt="Aufgeschlagenes Märchenbuch, Gretel und Hänsel winken">
+    <audio class="erzaehler" src="assets/stimme/00_prolog_es_war_einmal.wav" preload="auto"></audio>
     <div class="szene">
       <div class="text">
         <span class="kapitel">Prolog &middot; Es war einmal &hellip;</span>
-        <p>Vor einem großen Walde wohnte ein armer Holzhacker mit seiner Frau und seinen zwei Kindern.</p>
+        <p>Vor einem großen Walde wohnte ein armer Holzhacker mit seiner Frau und seinen zwei Kindern; das Bübchen
+           hieß Hänsel und das Mädchen Gretel. Die beiden Kinder waren klug und neugierig, und sie wussten: Wer sich
+           im Wald nicht verirren will, muss wissen, wo er ist.</p>
         <div class="dialog">
           <p><b>Hänsel:</b> „Gretel, was machen wir, wenn wir uns im Wald verlaufen?“</p>
           <p><b>Gretel:</b> „Keine Sorge, Hänsel. Wir haben eine Datenbank dabei.“</p>
@@ -437,25 +455,29 @@
       </div>
       <div class="mini-leer">Die Karte des Geodatenwalds ist noch leer.</div>
     </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- 3 - Es war einmal                                     Prolog -->
+  <!-- ============================================================ -->
+  <section class="slide" data-duration="1:30">
     <h2 class="kopf">Die zwei Kinder</h2>
     <div class="grid-2">
       <div class="card person">
         <img class="portrait" src="assets/karin.jpg" alt="Gretel Patenge">
         <div>
-          <strong>Gretel Patenge</strong>
+          <strong>„Gretel“ Patenge</strong>
           <p class="muted">Senior Principal Product Manager Spatial and Graph<br>
              Oracle Global Services Germany, Berlin</p>
           <p class="small">Die Kluge: erklärt, wie Oracle Spatial funktioniert.</p>
-          <p class="todo">Bezug zu Geodaten</p>
         </div>
       </div>
       <div class="card person">
         <img class="portrait" src="assets/knut.jpg" alt="Hänsel Göttling">
         <div>
-          <strong>Hänsel Göttling</strong>
+          <strong>„Hänsel“ Göttling</strong>
           <p class="muted">Chief Platform Architect<br>Enignum AI GmbH, Hamburg</p>
           <p class="small">Der Praktiker: stellt die Fragen aus der Praxis und zeigt die Demos.</p>
-          <p class="todo">Bezug zu Geodaten</p>
         </div>
       </div>
     </div>
@@ -464,9 +486,11 @@
   </section>
 
   <!-- ============================================================ -->
-  <!-- 3 - Die Hungersnot                                 Kapitel 1 -->
+  <!-- 4 - Kapitelbild Hungersnot                         Kapitel 1 -->
   <!-- ============================================================ -->
-  <section class="slide" data-duration="2:00">
+  <section class="slide kapitelbild" data-duration="0:20">
+    <img class="szenenbild" src="assets/szenen/01_hungersnot_spatial_ist_schon_da.svg" alt="Holzhackerhaus, leerer Brotkorb und eine Datenbank, aus der ein Wald wächst">
+    <audio class="erzaehler" src="assets/stimme/01_hungersnot_spatial_ist_schon_da.wav" preload="auto"></audio>
     <div class="szene">
       <div class="text">
         <span class="kapitel">Kapitel 1 &middot; Die Hungersnot</span>
@@ -478,6 +502,12 @@
       </div>
       <div class="live map mini" data-endpoint="karte" data-view="map" data-options='{"only": ["Elternhaus"], "bbox": [657200, 5481150, 661800, 5484450]}'></div>
     </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- 5 - Die Hungersnot                                 Kapitel 1 -->
+  <!-- ============================================================ -->
+  <section class="slide" data-duration="2:00">
     <h2 class="kopf">Brauchen wir ein teures GIS?</h2>
     <div class="bloecke">
       <div>
@@ -527,9 +557,11 @@
   </section>
 
   <!-- ============================================================ -->
-  <!-- 4 - Der Datentyp SDO_GEOMETRY                      Kapitel 2 -->
+  <!-- 6 - Kapitelbild Kieselsteine                       Kapitel 2 -->
   <!-- ============================================================ -->
-  <section class="slide" data-duration="2:00">
+  <section class="slide kapitelbild" data-duration="0:20">
+    <img class="szenenbild" src="assets/szenen/02_kieselsteine_im_mondlicht.svg" alt="Hänsel legt im Mondlicht leuchtende Kieselsteine">
+    <audio class="erzaehler" src="assets/stimme/02_kieselsteine_im_mondlicht.wav" preload="auto"></audio>
     <div class="szene">
       <div class="text">
         <span class="kapitel">Kapitel 2 &middot; Kieselsteine im Mondlicht</span>
@@ -542,16 +574,22 @@
       </div>
       <div class="live map mini" data-endpoint="karte" data-view="map" data-options='{"only": ["Elternhaus", "Kieselstein", "Feuerstelle"], "bbox": [657200, 5481150, 661800, 5484450]}'></div>
     </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- 7 - Der Datentyp SDO_GEOMETRY                      Kapitel 2 -->
+  <!-- ============================================================ -->
+  <section class="slide" data-duration="2:00">
     <h2 class="kopf">SDO_GEOMETRY: Ein Typ sie alle zu knechten</h2>
     <div class="bloecke">
 <pre class="sql" style="font-size: 0.85em;">-- Der Datentyp SDO_GEOMETRY: Eine Spalte dieses Typs nimmt jede Art von Geometrie auf
 create type sdo_geometry as object (
   sdo_gtype      number,               -- Geometrietyp, z. B. 2001 = Punkt (siehe unten)
-  sdo_srid       number,               -- Koordinatensystem, z. B. 25832 (→ Folie 7)
+  sdo_srid       number,               -- Koordinatensystem, z. B. 25832 (→ Folie 11)
   sdo_point      sdo_point_type,       -- x, y, z: nur für einen einzelnen Punkt
-  sdo_elem_info  sdo_elem_info_array,  -- Aufbau von Linien und Flächen (→ Folie 14)
-  sdo_ordinates  sdo_ordinate_array);  -- alle Koordinaten von Linien und Flächen (→ Folie 14)</pre>
-    <div class="grid-2" style="grid-template-columns: 1fr 1.8fr;">
+  sdo_elem_info  sdo_elem_info_array,  -- Aufbau von Linien und Flächen (→ Folie 18)
+  sdo_ordinates  sdo_ordinate_array);  -- alle Koordinaten von Linien und Flächen (→ Folie 18)</pre>
+    <div class="grid-2" style="grid-template-columns: 1fr 2.3fr;">
       <div>
         <h3>Der Geometrietyp <code class="inline">SDO_GTYPE</code>: vier Stellen</h3>
         <div class="dltt">
@@ -588,7 +626,7 @@ create type sdo_geometry as object (
   </section>
 
   <!-- ============================================================ -->
-  <!-- 5 - Elternhaus als Punkt                           Kapitel 2 -->
+  <!-- 8 - Elternhaus als Punkt                           Kapitel 2 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="1:30">
     <h2 class="kopf">Das Elternhaus als Punkt</h2>
@@ -605,7 +643,7 @@ create type sdo_geometry as object (
         <ul class="small">
           <li>Erst x (Rechtswert, Länge), dann y (Hochwert, Breite)</li>
           <li><code class="inline">sdo_elem_info</code> und <code class="inline">sdo_ordinates</code>
-              bleiben beim Punkt leer &rarr; Folie 14</li>
+              bleiben beim Punkt leer &rarr; Folie 18</li>
         </ul>
         <h3 class="trennlinie">Abfragen</h3>
 <pre class="sql">select o.geo.sdo_gtype as gtype,
@@ -625,7 +663,7 @@ create type sdo_geometry as object (
   </section>
 
   <!-- ============================================================ -->
-  <!-- 6 - Drei Wege zum Punkt                            Kapitel 2 -->
+  <!-- 9 - Drei Wege zum Punkt                            Kapitel 2 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="1:30">
     <div class="grid-2" style="grid-template-columns: 1.6fr 1fr;">
@@ -658,23 +696,29 @@ select o.geo.get_wkt() as wkt,
       </div>
     </div>
     <h2 class="trennlinie">Umwandlungsmethoden</h2>
-    <table class="small" style="width: 100%;">
-      <tr><th>Von</th><th>Nach</th><th>Funktion</th></tr>
-      <tr><td><code>SDO_GEOMETRY</code></td><td>WKT</td>
-          <td><code>geo.get_wkt()</code>, <code>sdo_util.to_wktgeometry</code></td></tr>
-      <tr><td>WKT</td><td><code>SDO_GEOMETRY</code></td>
-          <td><code>sdo_geometry('…', srid)</code>, <code>sdo_util.from_wktgeometry</code></td></tr>
-      <tr><td><code>SDO_GEOMETRY</code></td><td>GeoJSON</td><td><code>sdo_util.to_geojson</code></td></tr>
-      <tr><td>GeoJSON</td><td><code>SDO_GEOMETRY</code></td><td><code>sdo_util.from_geojson</code></td></tr>
-      <tr><td><code>SDO_GEOMETRY</code></td><td>WKB</td>
-          <td><code>geo.get_wkb()</code>, <code>sdo_util.to_wkbgeometry</code></td></tr>
+    <table class="small wechsel" style="width: 100%;">
+      <thead>
+        <tr><th>Von</th><th>Nach</th><th>Funktion</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>SDO_GEOMETRY</code></td><td>WKT</td>
+            <td><code>geo.get_wkt()</code>, <code>sdo_util.to_wktgeometry</code></td></tr>
+        <tr><td>WKT</td><td><code>SDO_GEOMETRY</code></td>
+            <td><code>sdo_geometry('…', srid)</code>, <code>sdo_util.from_wktgeometry</code></td></tr>
+        <tr><td><code>SDO_GEOMETRY</code></td><td>GeoJSON</td><td><code>sdo_util.to_geojson</code></td></tr>
+        <tr><td>GeoJSON</td><td><code>SDO_GEOMETRY</code></td><td><code>sdo_util.from_geojson</code></td></tr>
+        <tr><td><code>SDO_GEOMETRY</code></td><td>WKB</td>
+            <td><code>geo.get_wkb()</code>, <code>sdo_util.to_wkbgeometry</code></td></tr>
+      </tbody>
     </table>
   </section>
 
   <!-- ============================================================ -->
-  <!-- 7 - Koordinatensysteme                             Kapitel 3 -->
+  <!-- 10 - Kapitelbild Wegweiser                         Kapitel 3 -->
   <!-- ============================================================ -->
-  <section class="slide" data-duration="1:00">
+  <section class="slide kapitelbild" data-duration="0:20">
+    <img class="szenenbild" src="assets/szenen/04_verirrt_wo_sind_wir.svg" alt="Wegweiser mit Koordinatensystemen, Gretel mit Globus, Hänsel mit Karte">
+    <audio class="erzaehler" src="assets/stimme/04_verirrt_wo_sind_wir.wav" preload="auto"></audio>
     <div class="szene">
       <div class="text">
         <span class="kapitel">Kapitel 3 &middot; Wo liegt das Elternhaus eigentlich?</span>
@@ -685,6 +729,12 @@ select o.geo.get_wkt() as wkt,
       </div>
       <div class="live map mini" data-endpoint="karte" data-view="map" data-options='{"only": ["Elternhaus", "Kieselstein", "Feuerstelle"], "bbox": [657200, 5481150, 661800, 5484450]}'></div>
     </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- 11 - Koordinatensysteme                            Kapitel 3 -->
+  <!-- ============================================================ -->
+  <section class="slide" data-duration="1:00">
     <h2 class="kopf">Koordinatensysteme</h2>
     <div class="grid-2">
       <div>
@@ -749,24 +799,23 @@ select o.geo.get_wkt() as wkt,
   </section>
 
   <!-- ============================================================ -->
-  <!-- 8 - Ein Haus, drei Zahlenpaare                     Kapitel 3 -->
+  <!-- 12 - Ein Haus, drei Zahlenpaare                    Kapitel 3 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="1:30">
     <h2 class="kopf">Ein Haus, drei Zahlenpaare</h2>
     <div class="grid-2">
       <div>
         <h3>Das Elternhaus in drei Koordinatensystemen</h3>
-<pre class="sql">select s.srid,
-       sdo_cs.transform(o.geo, s.srid).get_wkt() as wkt
-  from ort o
-  cross join (select column_value as srid
-                from table(sys.odcinumberlist(25832, 4326, 3857))) s
+<pre class="sql">select s.column_value as srid,
+       sdo_cs.transform(o.geo, s.column_value).get_wkt() as wkt
+  from ort o,
+       table(sys.odcinumberlist(25832, 4326, 3857)) s
   where o.name = 'Elternhaus';</pre>
         <div class="live table" data-endpoint="elternhaus-srid" data-view="table"
              data-options='{"plain": ["srid"]}'></div>
       </div>
       <div>
-        <h3>Die drei Bezugssysteme</h3>
+        <h3>Die drei Koordinatensysteme</h3>
         <dl class="glossary" style="margin: 0;">
           <dt>SRID 25832: ETRS89 / UTM Zone 32N &ndash; Meter</dt>
           <dd><strong>ETRS89</strong> (European Terrestrial Reference System 1989) ist an die eurasische
@@ -775,7 +824,7 @@ select o.geo.get_wkt() as wkt,
           <dd><strong>UTM</strong> (Universal Transverse Mercator) teilt die Erde in 60 Zonen zu je 6° Länge und
               bildet jede Zone für sich auf die Ebene ab. Deutschland liegt in den Zonen 32 und 33.</dd>
           <dt>SRID 4326: WGS 84 &ndash; Grad</dt>
-          <dd><strong>WGS 84</strong> (World Geodetic System 1984) ist das weltweite Bezugssystem des
+          <dd><strong>WGS 84</strong> (World Geodetic System 1984) ist das weltweite Koordinatensystem des
               US-Verteidigungsministeriums, die Grundlage von GPS und GeoJSON.</dd>
           <dt>SRID 3857: Web-Mercator &ndash; „Meter“</dt>
           <dd>Die Mercator-Projektion auf einer Kugel, 2005 mit Google Maps eingeführt und heute die Projektion
@@ -794,56 +843,63 @@ select o.geo.get_wkt() as wkt,
   </section>
 
   <!-- ============================================================ -->
-  <!-- 9 - Weltkarten                                     Kapitel 3 -->
+  <!-- 13 - Weltkarten                                    Kapitel 3 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="1:30">
     <h2 class="kopf">Dieselbe Welt, vier Projektionen</h2>
-    <div class="button-row" id="world-switch">
-      <button data-srid="32662" class="active"
-              data-info="Grad einfach als x und y &middot; längentreu entlang der Meridiane &middot; zu den Polen hin stark in die Breite gezogen">32662 Plate Carrée</button>
-      <button data-srid="3857"
-              data-info="nahezu winkeltreu &middot; Standard fast aller Webkarten seit Google Maps 2005 &middot; Flächen zu den Polen hin stark vergrößert, nur bis 85° Breite">3857 Web-Mercator</button>
-      <button data-srid="212992"
-              data-info="flächentreu &middot; für Weltkarten mit Verteilungen, etwa Bevölkerung oder Klima &middot; Formen am Rand verzerrt">212992 Mollweide</button>
-      <button data-srid="1009801"
-              data-info="Kompromiss: weder flächen- noch winkeltreu, aber beides wenig verzerrt &middot; seit 1998 Weltkarte von National Geographic">1009801 Winkel-Tripel</button>
+    <div class="grid-2" style="grid-template-columns: 1fr 5fr;">
+      <div>
+        <div class="button-row untereinander" id="world-switch">
+          <button data-srid="32662" class="active"
+                  data-info="Grad einfach als x und y &middot; längentreu entlang der Meridiane &middot; zu den Polen hin stark in die Breite gezogen &middot; geht auf Marinos von Tyros um 100 n. Chr. zurück, Name französisch für „flaches Quadrat“ &middot; heute vor allem zum Speichern weltweiter Rasterdaten, etwa Satellitenbilder und Höhenmodelle">32662 Plate Carrée</button>
+          <button data-srid="3857"
+                  data-info="nahezu winkeltreu &middot; Flächen zu den Polen hin stark vergrößert, nur bis 85° Breite &middot; Gerhard Mercator entwarf sie 1569 für die Seefahrt: Ein fester Kompasskurs ist eine gerade Linie &middot; Google Maps rechnete sie 2005 vereinfacht auf der Kugel, seitdem Standard fast aller Webkarten &middot; bevor die EPSG sie aufnahm, hieß sie 900913: „google“ in Ziffern">3857 Web-Mercator</button>
+          <button data-srid="212992"
+                  data-info="flächentreu &middot; Formen am Rand verzerrt &middot; 1805 vom Leipziger Mathematiker Karl Brandan Mollweide entworfen &middot; für Weltkarten mit Verteilungen, etwa Bevölkerung oder Klima &middot; auch die Himmelskarten der kosmischen Hintergrundstrahlung sind in Mollweide gezeichnet">212992 Mollweide</button>
+          <button data-srid="1009801"
+                  data-info="Kompromiss: weder flächen- noch winkeltreu, aber beides wenig verzerrt &middot; 1921 von Oswald Winkel entworfen; „Tripel“, weil er drei Verzerrungen zugleich klein hält: Fläche, Winkel und Entfernung &middot; seit 1998 Weltkarte von National Geographic">1009801 Winkel-Tripel</button>
+        </div>
+        <ul class="schlagwoerter" id="world-info"></ul>
+      </div>
+      <div>
+        <div class="live map tall" id="world-map" data-endpoint="weltkarte?srid=32662" data-view="map"
+             data-options='{"defaultKind": "land", "margin": 0.01}'></div>
+        <p class="live-label">Länder und Kreise mit 500 km Radius (<code>sdo_buffer</code>), live umgerechnet mit
+           <code>sdo_cs.transform(geo, :srid)</code></p>
+      </div>
     </div>
-    <p class="schlagwoerter" id="world-info"></p>
-    <div class="live map tall" id="world-map" data-endpoint="weltkarte?srid=32662" data-view="map"
-         data-options='{"defaultKind": "land"}'></div>
-    <p class="live-label">Länder und Kreise mit 500 km Radius (<code>sdo_buffer</code>), live umgerechnet mit
-       <code>sdo_cs.transform(geo, :srid)</code></p>
   </section>
 
   <!-- ============================================================ -->
-  <!-- 10 - Kreisflaechen                                 Kapitel 3 -->
+  <!-- 14 - Kreisflaechen                                 Kapitel 3 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="1:00">
-    <h2 class="kopf">Wie groß ist ein Kreis mit 500 km Radius?</h2>
-<pre class="sql">with projektion as (select c.srid,
-                           c.cs_name as name
-                      from mdsys.cs_srs c
-                     where c.srid in (3857, 212992, 1009801)),
-     kreis as (select column_value as breite,
-                      sdo_geom.sdo_buffer(sdo_geometry(2001, 4326, sdo_point_type(11, column_value, null), null, null),
-                                          500000, pa_geo.toleranz(), 'unit=M arc_tolerance=1000') as geo
-                 from table(sys.odcinumberlist(0, 49, 70)))
-select p.srid,
-       p.name,
-       k.breite,
-       round(sdo_geom.sdo_area(k.geo, pa_geo.toleranz(), 'unit=SQ_KM')) as echte_qkm,
-       round(sdo_geom.sdo_area(sdo_cs.transform(k.geo, p.srid), pa_geo.toleranz()) / 1e6) as karten_qkm,
-       round(100 * (sdo_geom.sdo_area(sdo_cs.transform(k.geo, p.srid), pa_geo.toleranz()) / 1e6
-                    / sdo_geom.sdo_area(k.geo, pa_geo.toleranz(), 'unit=SQ_KM') - 1), 1) as abweichung_prozent
-  from projektion p
-  cross join kreis k
-  order by p.srid, k.breite;</pre>
-    <div class="live table" data-endpoint="kreisflaechen" data-view="table"
-         data-options='{"plain": ["srid", "breite"]}'></div>
+    <h2 class="kopf">Wie stark verzerren Projektionen die Flächen?</h2>
+    <p>Wir messen dieselbe Fläche zweimal: auf der Erde und auf der Karte. Der Unterschied zeigt, wie stark eine
+       Projektion Flächen vergrößert.</p>
+    <div class="grid-2">
+      <div>
+        <h3>Ein Kreis mit 500 km Radius bei Nürnberg</h3>
+        <div class="live table" data-endpoint="kreisflaechen" data-view="table"
+             data-options='{"plain": ["srid"], "units": {"flaeche": "km²", "abweichung": "%"}}'></div>
+        <p class="note">Echte Fläche des Kreises: π &times; 500² = 785&#8239;398 km²</p>
+      </div>
+      <div>
+        <h3>Grönland und Kongo in Web-Mercator</h3>
+        <div class="live table" data-endpoint="groenland-kongo" data-view="table"
+             data-options='{"units": {"echte_flaeche": "km²", "web_mercator": "km²", "abweichung": "%"}}'></div>
+        <div class="live map small" data-endpoint="weltkarte?srid=3857" data-view="map"
+             data-options='{"defaultKind": "land", "margin": 0.01, "exclude": ["Kreis"]}'></div>
+        <p class="legende">
+          <span><i style="background: #0ea5e9;"></i>Grönland</span>
+          <span><i style="background: #f59e0b;"></i>Demokratische Republik Kongo</span>
+        </p>
+      </div>
+    </div>
   </section>
 
   <!-- ============================================================ -->
-  <!-- 11 - Toleranz                                      Kapitel 4 -->
+  <!-- 15 - Toleranz                                      Kapitel 4 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="1:00">
     <div class="szene">
@@ -884,23 +940,30 @@ end;
 /</pre>
       </div>
     </div>
+    <p class="note">Die Toleranz gilt in der Einheit des Koordinatensystems: bei UTM (25832), Mollweide und
+       Winkel-Tripel in Metern. Bei WGS 84 (4326) stehen die Koordinaten in Grad, die Toleranz rechnet die Datenbank
+       trotzdem in Metern. Ohne SRID gilt sie in der Einheit der gespeicherten Zahlen: Bei Grad wären 0,05 mehrere
+       Kilometer (&rarr; Folie 16).</p>
   </section>
 
   <!-- ============================================================ -->
-  <!-- 12 - Abstand in vier Varianten                     Kapitel 4 -->
+  <!-- 16 - Abstand in vier Varianten                     Kapitel 4 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="1:30">
     <h2 class="kopf">Wie tief im Wald liegt die Feuerstelle?</h2>
-<pre class="sql">select sdo_geom.sdo_distance(sdo_geometry(2001, null, sdo_cs.transform(h.geo, 4326).sdo_point, null, null),
-                             sdo_geometry(2001, null, sdo_cs.transform(f.geo, 4326).sdo_point, null, null),
+<pre class="sql">with punkt as (select o.name,
+                      o.geo,
+                      sdo_cs.transform(o.geo, 4326) as wgs84
+                 from ort o)
+select sdo_geom.sdo_distance(sdo_geometry(2001, null, h.wgs84.sdo_point, null, null),
+                             sdo_geometry(2001, null, f.wgs84.sdo_point, null, null),
                              pa_geo.toleranz()) as ohne_srid_grad,
-       sdo_geom.sdo_distance(sdo_cs.transform(h.geo, 4326), sdo_cs.transform(f.geo, 4326),
-                             pa_geo.toleranz(), 'unit=M') as wgs84_m,
+       sdo_geom.sdo_distance(h.wgs84, f.wgs84, pa_geo.toleranz(), 'unit=M') as wgs84_m,
        sdo_geom.sdo_distance(sdo_cs.transform(h.geo, 3857), sdo_cs.transform(f.geo, 3857),
                              pa_geo.toleranz()) as web_mercator_m,
        sdo_geom.sdo_distance(h.geo, f.geo, pa_geo.toleranz()) as utm_32n_m
-  from ort h
-  cross join ort f
+  from punkt h,
+       punkt f
   where h.name = 'Elternhaus'
     and f.name = 'Feuerstelle';</pre>
     <div class="grid-2" style="margin-top: 1.2em;">
@@ -931,7 +994,7 @@ end;
   </section>
 
   <!-- ============================================================ -->
-  <!-- 13 - Naechster Stein, Steine im Umkreis            Kapitel 4 -->
+  <!-- 17 - Naechster Stein, Steine im Umkreis            Kapitel 4 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="1:30">
     <div class="szene">
@@ -948,16 +1011,16 @@ end;
       <div>
 <pre class="sql">select s.nummer,
        sdo_geom.sdo_distance(s.geo, f.geo, pa_geo.toleranz()) as meter
-  from ort s
-  cross join ort f
+  from ort s,
+       ort f
   where s.name = 'Kieselstein'
     and f.name = 'Feuerstelle'
   order by meter
   fetch first 1 row only;
 
 select s.nummer
-  from ort s
-  cross join ort f
+  from ort s,
+       ort f
   where s.name = 'Kieselstein'
     and f.name = 'Feuerstelle'
     and sdo_geom.sdo_distance(s.geo, f.geo, pa_geo.toleranz()) &lt;= 20;</pre>
@@ -971,7 +1034,7 @@ select s.nummer
   </section>
 
   <!-- ============================================================ -->
-  <!-- 14 - Aufbau einer Linie                            Kapitel 5 -->
+  <!-- 18 - Aufbau einer Linie                            Kapitel 5 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="1:30">
     <div class="szene">
@@ -1015,7 +1078,7 @@ select s.nummer
   </section>
 
   <!-- ============================================================ -->
-  <!-- 15 - Heimweg aus Kieselsteinen                     Kapitel 5 -->
+  <!-- 19 - Heimweg aus Kieselsteinen                     Kapitel 5 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="1:00">
     <h2 class="kopf">Aus Kieselsteinen wird der Heimweg</h2>
@@ -1032,8 +1095,8 @@ select round(sdo_geom.sdo_length(w.geo, pa_geo.toleranz())) as weg_meter
         <div class="live table" data-endpoint="heimweg-laenge" data-view="table"></div>
         <h3 class="trennlinie" style="margin-top: 0.6em;">Luftlinie vom ersten zum letzten Stein</h3>
 <pre class="sql">select round(sdo_geom.sdo_distance(a.geo, b.geo, pa_geo.toleranz())) as luftlinie_meter
-  from ort a
-  cross join ort b
+  from ort a,
+       ort b
   where a.name = 'Kieselstein'
     and a.nummer = 1
     and b.name = 'Kieselstein'
@@ -1055,9 +1118,11 @@ select round(sdo_geom.sdo_length(w.geo, pa_geo.toleranz())) as weg_meter
   </section>
 
   <!-- ============================================================ -->
-  <!-- 16 - Irrweg                                        Kapitel 5 -->
+  <!-- 20 - Kapitelbild Brotkrumen                        Kapitel 5 -->
   <!-- ============================================================ -->
-  <section class="slide" data-duration="1:30">
+  <section class="slide kapitelbild" data-duration="0:20">
+    <img class="szenenbild" src="assets/szenen/03_brotkrumen_und_hungrige_voegel.svg" alt="Vögel picken die Brotkrumen auf">
+    <audio class="erzaehler" src="assets/stimme/03_brotkrumen_und_hungrige_voegel.wav" preload="auto"></audio>
     <div class="szene">
       <div class="text">
         <span class="kapitel">Kapitel 5 &middot; Heimweg und Irrweg</span>
@@ -1065,11 +1130,17 @@ select round(sdo_geom.sdo_length(w.geo, pa_geo.toleranz())) as weg_meter
            Brotkrumen. Die Vögel fressen sie auf, und die Kinder irren drei Tage umher.</p>
         <div class="dialog">
           <p><b>Hänsel:</b> „Wo sind meine Brotkrumen geblieben?“</p>
-          <p><b>Gretel:</b> „Die Kieselsteine waren committed, die Brotkrumen nicht.“</p>
+          <p><b>Gretel:</b> „Die Vögel haben sie gefressen.“</p>
         </div>
       </div>
       <div class="live map mini" data-endpoint="karte" data-view="map" data-options='{"only": ["Elternhaus", "Kieselstein", "Feuerstelle", "Heimweg", "Irrweg", "Hexenhaus"], "bbox": [657200, 5481150, 661800, 5484450]}'></div>
     </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- 21 - Irrweg                                        Kapitel 5 -->
+  <!-- ============================================================ -->
+  <section class="slide" data-duration="1:30">
     <h2 class="kopf">Drei Tage im Wald</h2>
     <div class="grid-2" style="grid-template-columns: 1.16fr 1fr;">
       <div>
@@ -1089,9 +1160,11 @@ select round(sdo_geom.sdo_length(w.geo, pa_geo.toleranz())) as weg_meter
   </section>
 
   <!-- ============================================================ -->
-  <!-- 17 - Purer Wald                                    Kapitel 6 -->
+  <!-- 22 - Kapitelbild Lebkuchenhaus                     Kapitel 6 -->
   <!-- ============================================================ -->
-  <section class="slide" data-duration="1:00">
+  <section class="slide kapitelbild" data-duration="0:20">
+    <img class="szenenbild" src="assets/szenen/05_lebkuchenhaus_auf_der_lichtung.svg" alt="Lebkuchenhaus auf der Lichtung mit dem weißen Vöglein">
+    <audio class="erzaehler" src="assets/stimme/05_lebkuchenhaus_auf_der_lichtung.wav" preload="auto"></audio>
     <div class="szene">
       <div class="text">
         <span class="kapitel">Kapitel 6 &middot; Das Lebkuchenhaus auf der Lichtung</span>
@@ -1104,7 +1177,13 @@ select round(sdo_geom.sdo_length(w.geo, pa_geo.toleranz())) as weg_meter
       </div>
       <div class="live map mini" data-endpoint="karte" data-view="map" data-options='{"only": ["Wald", "See", "Lichtung", "Elternhaus", "Kieselstein", "Feuerstelle", "Irrweg", "Hexenhaus"], "bbox": [657200, 5481150, 661800, 5484450]}'></div>
     </div>
-    <h2 class="kopf" style="margin-top: 0.6em;">Der Wald</h2>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- 23 - Purer Wald                                    Kapitel 6 -->
+  <!-- ============================================================ -->
+  <section class="slide" data-duration="1:00">
+    <h2 class="kopf">Der Wald</h2>
     <div class="grid-2" style="grid-template-columns: 1.6fr 1fr;">
       <div>
 <pre class="sql">sdo_geometry(2003,                                             -- 2003 = Polygon aus x, y
@@ -1118,7 +1197,7 @@ select round(sdo_geom.sdo_length(w.geo, pa_geo.toleranz())) as weg_meter
           <li><strong>Interpretation 1</strong>: Die Eckpunkte sind durch gerade Kanten verbunden. 2 stünde für
               Kreisbögen, 3 für ein Rechteck aus zwei Ecken.</li>
           <li>Der Ring ist <strong>geschlossen</strong>: Der letzte Punkt wiederholt den ersten.</li>
-          <li>Er läuft <strong>gegen den Uhrzeigersinn</strong>, so erkennt Oracle den äußeren Ring. Die Pfeile auf
+          <li>Er läuft <strong>gegen den Uhrzeigersinn</strong>, so erkennt die Datenbank den äußeren Ring. Die Pfeile auf
               der Karte zeigen die Richtung.</li>
         </ul>
       </div>
@@ -1130,7 +1209,7 @@ select round(sdo_geom.sdo_length(w.geo, pa_geo.toleranz())) as weg_meter
   </section>
 
   <!-- ============================================================ -->
-  <!-- 18 - See und Lichtung als Loecher                  Kapitel 6 -->
+  <!-- 24 - See und Lichtung als Loecher                  Kapitel 6 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="2:30">
     <h2 class="kopf">Flächen mit Löchern</h2>
@@ -1178,7 +1257,7 @@ select round(sdo_geom.sdo_length(w.geo, pa_geo.toleranz())) as weg_meter
   </section>
 
   <!-- ============================================================ -->
-  <!-- 19 - Pruefen                                       Kapitel 6 -->
+  <!-- 25 - Pruefen                                       Kapitel 6 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="1:30">
     <h2 class="kopf">Ist die Fläche gültig?</h2>
@@ -1219,7 +1298,7 @@ select 'Falsch gedreht',
   </section>
 
   <!-- ============================================================ -->
-  <!-- 20 - Rectify                                       Kapitel 6 -->
+  <!-- 26 - Rectify                                       Kapitel 6 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="1:00">
     <h2 class="kopf">Reparieren mit <code class="inline">rectify_geometry</code></h2>
@@ -1257,16 +1336,16 @@ select 'Falsch gedreht',
   </section>
 
   <!-- ============================================================ -->
-  <!-- 21 - Lagebeziehungen                               Kapitel 7 -->
+  <!-- 27 - Lagebeziehungen                               Kapitel 7 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="3:00">
     <div class="szene">
       <div class="text">
         <span class="kapitel">Kapitel 7 &middot; Liegt das Hexenhaus im Wald?</span>
-        <p><strong>Quiz:</strong> Liegt das Hexenhaus im Wald? Hand hoch für Ja!</p>
         <div class="dialog">
-          <p></p>
-          <p><b>Gretel:</b> „Die Lichtung ist ein Loch &ndash; und ein Loch gehört nicht zum Wald.“</p>
+          <p><b>Gretel:</b> „Hänsel, liegt das Hexenhaus im Wald?“</p>
+          <p><b>Hänsel:</b> „Natürlich, es steht doch mitten drin.“</p>
+          <p><b>Gretel:</b> „Aber das Haus steht doch auf der Lichtung und nicht im Wald.“</p>
         </div>
       </div>
       <div class="live map mini" data-endpoint="karte" data-view="map" data-options='{"only": ["Wald", "See", "Lichtung", "Elternhaus", "Kieselstein", "Feuerstelle", "Irrweg", "Hexenhaus"], "bbox": [657200, 5481150, 661800, 5484450]}'></div>
@@ -1278,8 +1357,8 @@ select 'Falsch gedreht',
        sdo_geom.relate(o.geo, 'determine', f.geo, pa_geo.toleranz()) as beziehung,
        sdo_geom.relate(o.geo, 'anyinteract', f.geo, pa_geo.toleranz()) as anyinteract,
        f.name as flaeche
-  from ort o
-  cross join flaeche f
+  from ort o,
+       flaeche f
   where o.name in ('Elternhaus', 'Hexenhaus')
     and f.name in ('Wald', 'Lichtung');</pre>
         <div class="live table" data-endpoint="lagebeziehungen" data-view="table"></div>
@@ -1330,7 +1409,7 @@ select 'Falsch gedreht',
   </section>
 
   <!-- ============================================================ -->
-  <!-- 22 - Groesse und Mitte                             Kapitel 7 -->
+  <!-- 28 - Groesse und Mitte                             Kapitel 7 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="2:00">
     <h2 class="kopf">Wie groß ist der Wald, und wo ist seine Mitte?</h2>
@@ -1369,27 +1448,34 @@ select 'Falsch gedreht',
   </section>
 
   <!-- ============================================================ -->
-  <!-- 23 - Witterung                                     Kapitel 8 -->
+  <!-- 29 - Kapitelbild Witterung                         Kapitel 8 -->
   <!-- ============================================================ -->
-  <section class="slide" data-duration="1:00">
+  <section class="slide kapitelbild" data-duration="0:20">
+    <img class="szenenbild" src="assets/szenen/06_die_feine_witterung_der_hexe.svg" alt="Die Hexe wittert die Kinder">
+    <audio class="erzaehler" src="assets/stimme/06_die_feine_witterung_der_hexe.wav" preload="auto"></audio>
     <div class="szene">
       <div class="text">
         <span class="kapitel">Kapitel 8 &middot; Witterung und Knöchlein</span>
         <p>„Die Hexen haben rote Augen und können nicht weit sehen, aber sie haben eine feine Witterung.“</p>
         <div class="dialog">
-          <p></p>
           <p><b>Hexe:</b> „Ich rieche Kinder! Wer ist im Umkreis von 300 Metern?“</p>
         </div>
       </div>
       <div class="live map mini" data-endpoint="karte" data-view="map" data-options='{"only": ["Wald", "See", "Lichtung", "Elternhaus", "Kieselstein", "Feuerstelle", "Irrweg", "Hexenhaus", "Hänsel", "Gretel"], "bbox": [657200, 5481150, 661800, 5484450]}'></div>
     </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- 30 - Witterung                                     Kapitel 8 -->
+  <!-- ============================================================ -->
+  <section class="slide" data-duration="1:00">
     <h2 class="kopf">Die Hexe hat eine feine Witterung</h2>
     <div class="grid-2">
       <div>
 <pre class="sql">select o.name,
        round(sdo_geom.sdo_distance(o.geo, h.geo, pa_geo.toleranz())) as meter
-  from ort o
-  cross join ort h
+  from ort o,
+       ort h
   where h.name = 'Hexenhaus'
     and o.name &lt;&gt; 'Hexenhaus'
     and sdo_within_distance(o.geo, h.geo, 'distance=300') = 'TRUE'
@@ -1422,7 +1508,7 @@ select 'Falsch gedreht',
   </section>
 
   <!-- ============================================================ -->
-  <!-- 24 - Index anlegen                                 Kapitel 8 -->
+  <!-- 31 - Index anlegen                                 Kapitel 8 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="1:00">
     <h2 class="kopf">Index anlegen</h2>
@@ -1470,9 +1556,11 @@ select 'Falsch gedreht',
   </section>
 
   <!-- ============================================================ -->
-  <!-- 25 - R-Baum und Knoechlein                         Kapitel 8 -->
+  <!-- 32 - Kapitelbild Knöchlein                         Kapitel 8 -->
   <!-- ============================================================ -->
-  <section class="slide" data-duration="1:30">
+  <section class="slide kapitelbild" data-duration="0:20">
+    <img class="szenenbild" src="assets/szenen/07_das_knoechlein.svg" alt="Hänsel reicht der Hexe ein Knöchlein durch das Gitter">
+    <audio class="erzaehler" src="assets/stimme/07_das_knoechlein.wav" preload="auto"></audio>
     <div class="szene">
       <div class="text">
         <span class="kapitel">Kapitel 8 &middot; Witterung und Knöchlein</span>
@@ -1481,6 +1569,12 @@ select 'Falsch gedreht',
       </div>
       <div class="live map mini" data-endpoint="karte" data-view="map" data-options='{"only": ["Wald", "See", "Lichtung", "Elternhaus", "Kieselstein", "Feuerstelle", "Irrweg", "Hexenhaus", "Hänsel", "Gretel"], "bbox": [657200, 5481150, 661800, 5484450]}'></div>
     </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- 33 - R-Baum und Knoechlein                         Kapitel 8 -->
+  <!-- ============================================================ -->
+  <section class="slide" data-duration="1:30">
     <h2 class="kopf">Das Knöchlein: Primär- und Sekundärfilter</h2>
     <div class="grid-2">
       <div>
@@ -1542,7 +1636,7 @@ select 'Falsch gedreht',
           <li><strong>Primärfilter</strong>: Der Index vergleicht nur Rechtecke: Welcher Knoten berührt den
               Suchbereich? Nur der orangefarbene. Seine sechs Bäume sind die Kandidaten, die anderen Knoten liest die
               Datenbank gar nicht. Das ist so grob, wie die Hexe tastet: Unter den Kandidaten sind auch Knöchlein.</li>
-          <li><strong>Sekundärfilter</strong>: Nur für die sechs Kandidaten rechnet Oracle genau nach, ob sie im
+          <li><strong>Sekundärfilter</strong>: Nur für die sechs Kandidaten rechnet die Datenbank genau nach, ob sie im
               Suchbereich liegen. Zwei sind echte Treffer (rot), die vier Knöchlein (grau) fliegen raus.</li>
         </ol>
       </div>
@@ -1550,21 +1644,21 @@ select 'Falsch gedreht',
   </section>
 
   <!-- ============================================================ -->
-  <!-- 26 - Knoechlein zaehlen                            Kapitel 8 -->
+  <!-- 34 - Knoechlein zaehlen                            Kapitel 8 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="1:00">
     <h2 class="kopf">Wie viele Bäume berühren die Lichtung?</h2>
     <div class="grid-2">
       <div>
 <pre class="sql">select count(*)                                   -- nur Primärfilter
-  from baum b
-  cross join flaeche l
+  from baum b,
+       flaeche l
   where l.name = 'Lichtung'
     and sdo_filter(b.geo, l.geo) = 'TRUE';
 
 select count(*)                                   -- Primär- und Sekundärfilter
-  from baum b
-  cross join flaeche l
+  from baum b,
+       flaeche l
   where l.name = 'Lichtung'
     and sdo_anyinteract(b.geo, l.geo) = 'TRUE';</pre>
         <div class="live table" data-endpoint="knoechlein" data-view="table"></div>
@@ -1591,7 +1685,7 @@ select count(*)                                   -- Primär- und Sekundärfilte
   </section>
 
   <!-- ============================================================ -->
-  <!-- 27 - 100 000 Baeume                                Kapitel 8 -->
+  <!-- 35 - 100 000 Baeume                                Kapitel 8 -->
   <!-- ============================================================ -->
   <section class="slide" data-duration="2:00">
     <h2 class="kopf">100 000 Bäume: Welche stehen im Umkreis von 50 m ums Hexenhaus?</h2>
@@ -1599,15 +1693,15 @@ select count(*)                                   -- Primär- und Sekundärfilte
       <div>
 <pre class="sql">-- Funktion: läuft für jede Zeile
 select count(*) as baeume
-  from baum b
-  cross join ort h
+  from baum b,
+       ort h
   where h.name = 'Hexenhaus'
     and sdo_geom.sdo_distance(b.geo, h.geo, pa_geo.toleranz()) &lt;= 50;
 
 -- Operator: fragt zuerst den Spatial Index
 select count(*) as baeume
-  from baum b
-  cross join ort h
+  from baum b,
+       ort h
   where h.name = 'Hexenhaus'
     and sdo_within_distance(b.geo, h.geo, 'distance=50') = 'TRUE';</pre>
       </div>
@@ -1646,9 +1740,11 @@ select count(*) as baeume
   </section>
 
   <!-- ============================================================ -->
-  <!-- 28 - Die weisse Ente                               Kapitel 9 -->
+  <!-- 36 - Kapitelbild Ente                              Kapitel 9 -->
   <!-- ============================================================ -->
-  <section class="slide" data-duration="2:00">
+  <section class="slide kapitelbild" data-duration="0:20">
+    <img class="szenenbild" src="assets/szenen/08_die_weisse_ente.svg" alt="Die weiße Ente trägt die Kinder über das Wasser">
+    <audio class="erzaehler" src="assets/stimme/08_die_weisse_ente.wav" preload="auto"></audio>
     <div class="szene">
       <div class="text">
         <span class="kapitel">Kapitel 9 &middot; Die weiße Ente</span>
@@ -1657,19 +1753,24 @@ select count(*) as baeume
            „Entchen, Entchen, da steht Gretel und Hänsel. Kein Steg und keine Brücke, nimm uns auf deinen weißen Rücken.“</p>
         <div class="dialog">
           <p><b>Hänsel:</b> „Kreuzt unser Fluchtweg das Wasser? Das hätte ich gern vorher gewusst.“</p>
-          <p></p>
         </div>
       </div>
       <div class="live map mini" data-endpoint="karte" data-view="map" data-options='{"only": ["Wald", "See", "Lichtung", "Elternhaus", "Kieselstein", "Feuerstelle", "Irrweg", "Hexenhaus", "Hänsel", "Gretel", "Heimweg", "Fluchtweg"], "bbox": [657200, 5481150, 661800, 5484450]}'></div>
     </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- 37 - Die weisse Ente                               Kapitel 9 -->
+  <!-- ============================================================ -->
+  <section class="slide" data-duration="2:00">
     <h2 class="kopf">Wie weit trägt die Ente die Kinder?</h2>
     <div class="grid-2" style="grid-template-columns: 1.42fr 1fr;">
       <div>
         <h3>Das Stück über dem Wasser</h3>
 <pre class="sql">select round(sdo_geom.sdo_length(sdo_geom.sdo_intersection(w.geo, s.geo, pa_geo.toleranz()),
                                  pa_geo.toleranz())) as meter_ueber_wasser
-  from weg w
-  cross join flaeche s
+  from weg w,
+       flaeche s
   where w.name = 'Fluchtweg'
     and s.name = 'See';</pre>
         <div class="live table" data-endpoint="ente" data-view="table"></div>
@@ -1685,9 +1786,11 @@ select count(*) as baeume
   </section>
 
   <!-- ============================================================ -->
-  <!-- 29 - Epilog                                           Epilog -->
+  <!-- 38 - Kapitelbild Epilog                               Epilog -->
   <!-- ============================================================ -->
-  <section class="slide" data-duration="1:00">
+  <section class="slide kapitelbild" data-duration="0:20">
+    <img class="szenenbild" src="assets/szenen/09_epilog_perlen_und_edelsteine.svg" alt="Perlen und Edelsteine">
+    <audio class="erzaehler" src="assets/stimme/09_epilog_perlen_und_edelsteine.wav" preload="auto"></audio>
     <div class="szene">
       <div class="text">
         <span class="kapitel">Epilog &middot; &hellip; dann querien sie noch heute</span>
@@ -1695,6 +1798,12 @@ select count(*) as baeume
       </div>
       <div class="live map mini" data-endpoint="karte" data-view="map" data-options='{"bbox": [657200, 5481150, 661800, 5484450]}'></div>
     </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- 39 - Epilog                                           Epilog -->
+  <!-- ============================================================ -->
+  <section class="slide" data-duration="1:00">
     <h2 class="kopf">Die Perlen zum Mitnehmen</h2>
     <div class="grid-2">
       <ol style="line-height: 1.6;">
@@ -1719,7 +1828,7 @@ sdo_relate(l.geo, g.geo, 'mask=inside') = 'TRUE'</pre>
   </section>
 
   <!-- ============================================================ -->
-  <!-- 30 - Schluss, QR-Codes, Fragen                 Epilog + Fragen -->
+  <!-- 40 - Schluss, QR-Codes, Fragen               Epilog + Fragen -->
   <!-- ============================================================ -->
   <section class="slide center" data-duration="2:30">
     <p class="quote" style="margin: 0 auto;">
@@ -1746,7 +1855,7 @@ sdo_relate(l.geo, g.geo, 'mask=inside') = 'TRUE'</pre>
 </nav>
 <div class="keys">
   <kbd>←</kbd> <kbd>→</kbd> blättern &middot; <kbd>F</kbd> Vollbild &middot;
-  <kbd>T</kbd> Zeit &middot; <kbd>R</kbd> Uhr zurück &middot; <kbd>Z</kbd> Zauberspruch hell/dunkel
+  <kbd>Enter</kbd> Uhr starten &middot; <kbd>T</kbd> Zeit &middot; <kbd>R</kbd> Uhr zurück &middot; <kbd>E</kbd> Erzähler &middot; <kbd>Z</kbd> Zauberspruch hell/dunkel
 </div>
 
 <script>
@@ -1851,12 +1960,14 @@ function renderTable(box, items, options) {
   if (items.length === 0) { box.innerHTML = '<p class="muted small">keine Zeilen</p>'; return; }
   const columns = options.columns || Object.keys(items[0]).filter(c => c !== 'links');
   const plain = new Set(options.plain || []);
+  // Einheit hinter der Zahl, je Spalte
+  const unit = c => options.units && options.units[c] ? '&nbsp;' + escapeText(options.units[c]) : '';
   let html = '<table><tr>' + columns.map(c => `<th>${escapeText(c)}</th>`).join('') + '</tr>';
   items.forEach(item => {
     html += '<tr>' + columns.map(c => {
       const value = item[c];
       if (typeof value === 'number') {
-        return `<td class="num">${(plain.has(c) ? plainFormat : numberFormat).format(value)}</td>`;
+        return `<td class="num">${(plain.has(c) ? plainFormat : numberFormat).format(value)}${unit(c)}</td>`;
       }
       const text = value === null || value === undefined ? '' :
                    typeof value === 'object' ? JSON.stringify(value) : String(value);
@@ -1878,9 +1989,10 @@ function renderMap(box, items, options) {
   const only = options.only ? new Set(options.only) : null;
   const shapes = items
     .map(item => ({ item, name: item.name, geometry: parseWkt(item.wkt) }))
-    .filter(s => !only || only.has(s.name));
+    .filter(s => !only || only.has(s.name))
+    .filter(s => !(options.exclude || []).includes(s.name));
 
-  // Anzahl der Ringe des Waldes für die Folien 17 und 18
+  // Anzahl der Ringe des Waldes für die Folien 23 und 24
   if (options.rings) {
     shapes.forEach(s => {
       if (s.name === 'Wald') s.geometry.polygons = s.geometry.polygons.map(p => p.slice(0, options.rings));
@@ -1903,13 +2015,17 @@ function renderMap(box, items, options) {
     minX = cx - options.zoomMeters; maxX = cx + options.zoomMeters;
     minY = cy - options.zoomMeters; maxY = cy + options.zoomMeters;
   }
-  const padding = Math.max(maxX - minX, maxY - minY, 1) * 0.06;
+  // Rand um die Karte als Anteil der längeren Seite
+  const padding = Math.max(maxX - minX, maxY - minY, 1) * (options.margin ?? 0.06);
   minX -= padding; minY -= padding; maxX += padding; maxY += padding;
-  const width = maxX - minX, height = maxY - minY;
+  // Gezeichnet wird in Koordinaten von 0 bis 1000: Firefox lässt Flächen mit Koordinaten in Millionenhöhe weg
+  const scale = 1000 / Math.max(maxX - minX, maxY - minY);
+  const width = (maxX - minX) * scale, height = (maxY - minY) * scale;
+  const tx = x => (x - minX) * scale, ty = y => (maxY - y) * scale;
   const unit = Math.max(width, height) / 100;
 
   const id = ++svgCounter;
-  const pt = p => `${p[0]},${-p[1]}`;
+  const pt = p => `${tx(p[0])},${ty(p[1])}`;
   const ringPath = r => 'M' + r.map(pt).join('L') + 'Z';
   const linePath = l => 'M' + l.map(pt).join('L');
   const arrowMarker = `url(#arrow-${id})`;
@@ -1944,12 +2060,13 @@ function renderMap(box, items, options) {
     });
     s.geometry.points.forEach(p => {
       const radius = s.name === 'Baum' ? unit * 0.6 : unit * 1.4;
-      body += `<circle class="${classes}" cx="${p[0]}" cy="${-p[1]}" r="${radius}"/>`;
+      body += `<circle class="${classes}" cx="${tx(p[0])}" cy="${ty(p[1])}" r="${radius}"/>`;
       if (options.range && options.range.name === s.name) {
         // Fläche des Umkreises unter allem, sein Rand über den Flächen, damit Wald und Lichtung ihn nicht verdecken
         const farbe = options.range.farbe ? ` range-${options.range.farbe}` : '';
-        body = `<circle class="range${farbe}" cx="${p[0]}" cy="${-p[1]}" r="${options.range.meters}"/>` + body;
-        rangeRand = `<circle class="range${farbe} range-rand" cx="${p[0]}" cy="${-p[1]}" r="${options.range.meters}"/>`;
+        const kreis = `cx="${tx(p[0])}" cy="${ty(p[1])}" r="${options.range.meters * scale}"`;
+        body = `<circle class="range${farbe}" ${kreis}/>` + body;
+        rangeRand = `<circle class="range${farbe} range-rand" ${kreis}/>`;
       }
     });
     if (options.labels && s.name) {
@@ -1966,28 +2083,21 @@ function renderMap(box, items, options) {
       const gewuenscht = options.labels === true || options.labels.includes(text);
       if (anchor && gewuenscht) {
         labels += `<text class="label${after.has(s.name) ? ' hidden-until-drawn' : ''}" ` +
-                  `x="${anchor[0] + unit * 2 - minX}" y="${maxY - anchor[1] - unit}" font-size="${unit * 3.2}">` +
+                  `x="${tx(anchor[0]) + unit * 2}" y="${ty(anchor[1]) - unit}" font-size="${unit * 3.2}">` +
                   `${escapeText(text)}</text>`;
       }
     }
   });
 
   box.innerHTML =
-    `<svg viewBox="${minX} ${-maxY} ${width} ${height}" preserveAspectRatio="xMidYMid meet">` +
+    `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet">` +
     `<defs><marker id="arrow-${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="${unit * 3}" ` +
     `markerHeight="${unit * 3}" orient="auto" markerUnits="userSpaceOnUse">` +
-    `<path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker></defs>` + body + rangeRand +
-    // Beschriftungen relativ zum Ausschnitt: Bei Koordinaten um 658000 m und kleiner Schrift zeichnet der Browser
-    // Text sonst nicht mehr
-    `<svg x="${minX}" y="${-maxY}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" ` +
-    `overflow="visible">${labels}</svg></svg>`;
+    `<path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker></defs>` + body + rangeRand + labels + `</svg>`;
 
   // Beschriftungen, die einen Punkt oder eine frühere Beschriftung überdecken, nach unten oder oben an eine freie
-  // Stelle rücken; die Punkte liegen in Kartenkoordinaten, die Beschriftungen relativ zum Ausschnitt
-  const placed = [...box.querySelectorAll('circle:not(.range)')].map(c => {
-    const b = c.getBBox();
-    return { x: b.x - minX, y: b.y + maxY, width: b.width, height: b.height };
-  });
+  // Stelle rücken
+  const placed = [...box.querySelectorAll('circle:not(.range)')].map(c => c.getBBox());
   const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
   box.querySelectorAll('text.label').forEach(text => {
     // Ragt die Beschriftung über den rechten Rand, steht sie links vom Punkt
@@ -2063,11 +2173,13 @@ function renderLive(slide) {
 
 // Weltkarte: Projektion umschalten, dazu die Schlagwörter der gewählten Projektion
 const worldInfo = document.getElementById('world-info');
-worldInfo.innerHTML = document.querySelector('#world-switch button.active').dataset.info;
+// Schlagwörter als Liste, eines je Zeile
+const zeigeInfo = button => { worldInfo.innerHTML = '<li>' + button.dataset.info.split(' · ').join('</li><li>') + '</li>'; };
+zeigeInfo(document.querySelector('#world-switch button.active'));
 document.querySelectorAll('#world-switch button').forEach(button => {
   button.addEventListener('click', () => {
     document.querySelectorAll('#world-switch button').forEach(b => b.classList.toggle('active', b === button));
-    worldInfo.innerHTML = button.dataset.info;
+    zeigeInfo(button);
     const map = document.getElementById('world-map');
     map.dataset.endpoint = `weltkarte?srid=${button.dataset.srid}`;
     renderBox(map, false);
@@ -2127,9 +2239,15 @@ document.querySelectorAll('[data-run]').forEach(button => {
     clockEl.textContent = `Soll ${formatTime(plannedStart[idx])} · Ist ${actual}`;
   }
 
+  // Erzählerstimme der Kapitelfolien: startet mit der Folie, verstummt beim Weiterblättern
+  function spieleErzaehler() {
+    document.querySelectorAll('audio.erzaehler').forEach(a => { a.pause(); a.currentTime = 0; });
+    const stimme = slides[idx].querySelector('audio.erzaehler');
+    if (stimme) stimme.play().catch(() => {});
+  }
+
   function show(n) {
     idx = Math.max(0, Math.min(n, total - 1));
-    if (idx > 0 && talkStart === null) talkStart = Date.now();
     slides.forEach((s, i) => s.classList.toggle('active', i === idx));
     document.body.classList.toggle('first-slide', idx === 0);
     document.body.classList.toggle('last-slide', idx === total - 1);
@@ -2139,6 +2257,7 @@ document.querySelectorAll('[data-run]').forEach(button => {
     progress.style.width = `${((idx + 1) / total) * 100}%`;
     history.replaceState(null, '', `#${idx + 1}`);
     renderLive(slides[idx]);
+    spieleErzaehler();
     updateClock();
   }
 
@@ -2172,14 +2291,23 @@ document.querySelectorAll('[data-run]').forEach(button => {
         if (document.fullscreenElement) document.exitFullscreen();
         else document.documentElement.requestFullscreen();
         break;
+      case 'Enter':
+        // Vortragsbeginn: Uhr starten und einblenden
+        talkStart = Date.now();
+        document.body.classList.add('show-clock');
+        updateClock(); e.preventDefault(); break;
       case 't':
       case 'T':
         document.body.classList.toggle('show-clock');
         break;
       case 'r':
       case 'R':
-        talkStart = idx > 0 ? Date.now() : null;
+        talkStart = null;
         updateClock();
+        break;
+      case 'e':
+      case 'E':
+        spieleErzaehler();
         break;
       case 'z':
       case 'Z':
@@ -2188,6 +2316,10 @@ document.querySelectorAll('[data-run]').forEach(button => {
         break;
     }
   });
+
+  // Erzähleraufnahmen bei jedem Laden frisch holen, der Browser hält Ton sonst im Zwischenspeicher
+  const ladezeit = Date.now();
+  document.querySelectorAll('audio.erzaehler').forEach(a => { a.src = a.getAttribute('src') + '?' + ladezeit; });
 
   // Zauberspruch hell (tag) oder dunkel (nacht): gemerkte Wahl, sonst hell für Druck und eingefrorenen Stand
   const SPELL_STYLE_KEY = 'zauberspruch-stil';

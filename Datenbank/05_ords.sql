@@ -96,11 +96,10 @@ select coord_ref_sys_kind as art, count(*) as anzahl
 
   -- Kapitel 3: ein Haus, drei Zahlenpaare -----------------------------------------------------------------------------
   endpunkt('elternhaus-srid', 'Elternhaus in drei Koordinatensystemen', q'[
-select s.srid,
-       sdo_cs.transform(o.geo, s.srid).get_wkt() as wkt
-  from ort o
-  cross join (select column_value as srid
-                from table(sys.odcinumberlist(25832, 4326, 3857))) s
+select s.column_value as srid,
+       sdo_cs.transform(o.geo, s.column_value).get_wkt() as wkt
+  from ort o,
+       table(sys.odcinumberlist(25832, 4326, 3857)) s
   where o.name = 'Elternhaus']');
 
   -- Kapitel 3: Weltkarten ---------------------------------------------------------------------------------------------
@@ -128,42 +127,54 @@ select x.name,
                                 to_number(:srid))
           from (select l.column_value as laenge,
                        b.column_value as breite
-                  from table(sys.odcinumberlist(-150, -90, -30, 30, 90, 150)) l
-                  cross join table(sys.odcinumberlist(-60, -30, 0, 30, 60)) b) k) x]');
+                  from table(sys.odcinumberlist(-150, -90, -30, 30, 90, 150)) l,
+                       table(sys.odcinumberlist(-60, -30, 0, 30, 60)) b) k) x]');
 
   -- Kapitel 3: Kreisflächen -------------------------------------------------------------------------------------------
-  endpunkt('kreisflaechen', 'Echte und projizierte Fläche eines Kreises mit 500 km Radius', q'[
-with projektion as (select c.srid,
-                           c.cs_name as name
-                      from mdsys.cs_srs c
-                     where c.srid in (3857, 212992, 1009801)),
-     kreis as (select column_value as breite,
-                      sdo_geom.sdo_buffer(sdo_geometry(2001, 4326, sdo_point_type(11, column_value, null), null, null),
-                                          500000, pa_geo.toleranz(), 'unit=M arc_tolerance=1000') as geo
-                 from table(sys.odcinumberlist(0, 49, 70)))
-select p.srid,
-       p.name,
-       k.breite,
-       round(sdo_geom.sdo_area(k.geo, pa_geo.toleranz(), 'unit=SQ_KM')) as echte_qkm,
-       round(sdo_geom.sdo_area(sdo_cs.transform(k.geo, p.srid), pa_geo.toleranz()) / 1e6) as karten_qkm,
-       round(100 * (sdo_geom.sdo_area(sdo_cs.transform(k.geo, p.srid), pa_geo.toleranz()) / 1e6
-                    / sdo_geom.sdo_area(k.geo, pa_geo.toleranz(), 'unit=SQ_KM') - 1), 1) as abweichung_prozent
-  from projektion p
-  cross join kreis k
-  order by p.srid, k.breite]');
+  endpunkt('kreisflaechen', 'Fläche eines Kreises mit 500 km Radius in vier Projektionen', q'[
+with projektion (srid, name) as (values (32662, 'Plate Carrée'), (3857, 'Web-Mercator'),
+                                        (212992, 'Mollweide'), (1009801, 'Winkel-Tripel')),
+     kreis as (select sdo_geom.sdo_buffer(sdo_geometry('POINT (11 49)', 4326), 500000, pa_geo.toleranz()) as geo),
+     karte as (select p.name, p.srid, sdo_cs.transform(k.geo, p.srid) as geo
+                 from projektion p, kreis k),
+     flaeche as (select m.name, m.srid,
+                        sdo_geom.sdo_area(k.geo, pa_geo.toleranz(), 'unit=SQ_KM') as echt_qkm,
+                        sdo_geom.sdo_area(m.geo, pa_geo.toleranz(), 'unit=SQ_KM') as karte_qkm
+                   from karte m, kreis k)
+select f.name as koordinatensystem,
+       f.srid,
+       round(f.karte_qkm) as flaeche,
+       round(100 * (f.karte_qkm / f.echt_qkm - 1)) as abweichung
+  from flaeche f]');
+
+  endpunkt('groenland-kongo', 'Echte Fläche von Grönland und Kongo und ihre Fläche in Web-Mercator', q'[
+with flaeche as (select l.name,
+                        sdo_geom.sdo_area(l.geo, pa_geo.toleranz(), 'unit=SQ_KM') as echt_qkm,
+                        sdo_geom.sdo_area(sdo_cs.transform(l.geo, 3857), pa_geo.toleranz(), 'unit=SQ_KM') as karte_qkm
+                   from land l
+                   where l.name in ('Grönland', 'Demokratische Republik Kongo'))
+select f.name as land,
+       round(f.echt_qkm) as echte_flaeche,
+       round(f.karte_qkm) as web_mercator,
+       round(100 * (f.karte_qkm / f.echt_qkm - 1)) as abweichung
+  from flaeche f
+  order by f.name desc]');
 
   -- Kapitel 4: Die Feuerstelle (Abstand) ------------------------------------------------------------------------------
   endpunkt('abstand', 'Abstand Elternhaus – Feuerstelle in vier Varianten', q'[
-select sdo_geom.sdo_distance(sdo_geometry(2001, null, sdo_cs.transform(h.geo, 4326).sdo_point, null, null),
-                             sdo_geometry(2001, null, sdo_cs.transform(f.geo, 4326).sdo_point, null, null),
+with punkt as (select o.name,
+                      o.geo,
+                      sdo_cs.transform(o.geo, 4326) as wgs84
+                 from ort o)
+select sdo_geom.sdo_distance(sdo_geometry(2001, null, h.wgs84.sdo_point, null, null),
+                             sdo_geometry(2001, null, f.wgs84.sdo_point, null, null),
                              pa_geo.toleranz()) as ohne_srid_grad,
-       sdo_geom.sdo_distance(sdo_cs.transform(h.geo, 4326), sdo_cs.transform(f.geo, 4326),
-                             pa_geo.toleranz(), 'unit=M') as wgs84_m,
+       sdo_geom.sdo_distance(h.wgs84, f.wgs84, pa_geo.toleranz(), 'unit=M') as wgs84_m,
        sdo_geom.sdo_distance(sdo_cs.transform(h.geo, 3857), sdo_cs.transform(f.geo, 3857),
                              pa_geo.toleranz()) as web_mercator_m,
        sdo_geom.sdo_distance(h.geo, f.geo, pa_geo.toleranz()) as utm_32n_m
-  from ort h
-  cross join ort f
+  from punkt h,
+       punkt f
   where h.name = 'Elternhaus'
     and f.name = 'Feuerstelle']');
 
@@ -179,8 +190,8 @@ select s.name,
                o.nummer,
                o.geo.get_wkt() as wkt,
                sdo_geom.sdo_distance(o.geo, f.geo, pa_geo.toleranz()) as meter
-          from ort o
-          cross join ort f
+          from ort o,
+               ort f
           where o.name = 'Kieselstein'
             and f.name = 'Feuerstelle') s
 union all
@@ -203,8 +214,8 @@ select round(sdo_geom.sdo_length(w.geo, pa_geo.toleranz())) as weg_meter
 
   endpunkt('heimweg-luftlinie', 'Luftlinie vom ersten zum letzten Kieselstein', q'[
 select round(sdo_geom.sdo_distance(a.geo, b.geo, pa_geo.toleranz())) as luftlinie_meter
-  from ort a
-  cross join ort b
+  from ort a,
+       ort b
   where a.name = 'Kieselstein'
     and a.nummer = 1
     and b.name = 'Kieselstein'
@@ -324,8 +335,8 @@ select o.name,
        sdo_geom.relate(o.geo, 'determine', f.geo, pa_geo.toleranz()) as beziehung,
        sdo_geom.relate(o.geo, 'anyinteract', f.geo, pa_geo.toleranz()) as anyinteract,
        f.name as flaeche
-  from ort o
-  cross join flaeche f
+  from ort o,
+       flaeche f
   where o.name in ('Elternhaus', 'Hexenhaus')
     and f.name in ('Wald', 'Lichtung')]');
 
@@ -333,8 +344,8 @@ select o.name,
   endpunkt('ente', 'Länge des Fluchtwegs über dem See', q'[
 select round(sdo_geom.sdo_length(sdo_geom.sdo_intersection(w.geo, s.geo, pa_geo.toleranz()),
                                  pa_geo.toleranz())) as meter_ueber_wasser
-  from weg w
-  cross join flaeche s
+  from weg w,
+       flaeche s
   where w.name = 'Fluchtweg'
     and s.name = 'See']');
 
@@ -349,8 +360,8 @@ select name,
           where w.name = 'Fluchtweg'
         union all
         select 3, 0, 'Ente', sdo_geom.sdo_intersection(w.geo, s.geo, pa_geo.toleranz()).get_wkt()
-          from weg w
-          cross join flaeche s
+          from weg w,
+               flaeche s
           where w.name = 'Fluchtweg'
             and s.name = 'See'
         union all
@@ -362,15 +373,15 @@ select name,
   -- Kapitel 8: 100 000 Bäume (Spatial Index) --------------------------------------------------------------------------
   endpunkt('baeume-funktion', 'Bäume im Umkreis von 50 m ums Hexenhaus, mit der Funktion (ohne Index)', q'[
 select count(*) as baeume
-  from baum b
-  cross join ort h
+  from baum b,
+       ort h
   where h.name = 'Hexenhaus'
     and sdo_geom.sdo_distance(b.geo, h.geo, pa_geo.toleranz()) <= 50]');
 
   endpunkt('baeume-index', 'Bäume im Umkreis von 50 m ums Hexenhaus, mit dem Operator (über den Index)', q'[
 select count(*) as baeume
-  from baum b
-  cross join ort h
+  from baum b,
+       ort h
   where h.name = 'Hexenhaus'
     and sdo_within_distance(b.geo, h.geo, 'distance=50') = 'TRUE']');
 
@@ -382,8 +393,8 @@ select name,
           where f.name in ('Wald', 'Lichtung')
         union all
         select 2, b.baum_id, 'Baum', b.geo.get_wkt()
-          from baum b
-          cross join ort h
+          from baum b,
+               ort h
           where h.name = 'Hexenhaus'
             and sdo_within_distance(b.geo, h.geo, 'distance=50') = 'TRUE'
         union all
@@ -417,8 +428,8 @@ select 'vertauscht',
   endpunkt('witterung', 'Wen wittert die Hexe im Umkreis von 300 m?', q'[
 select o.name,
        round(sdo_geom.sdo_distance(o.geo, h.geo, pa_geo.toleranz())) as meter
-  from ort o
-  cross join ort h
+  from ort o,
+       ort h
   where h.name = 'Hexenhaus'
     and o.name <> 'Hexenhaus'
     and sdo_within_distance(o.geo, h.geo, 'distance=300') = 'TRUE'
@@ -426,13 +437,13 @@ select o.name,
 
   endpunkt('knoechlein', 'Bäume auf der Lichtung: nur Primärfilter gegen exakt', q'[
 select (select count(*)
-          from baum b
-          cross join flaeche l
+          from baum b,
+               flaeche l
           where l.name = 'Lichtung'
             and sdo_filter(b.geo, l.geo) = 'TRUE') as nur_primaerfilter,
        (select count(*)
-          from baum b
-          cross join flaeche l
+          from baum b,
+               flaeche l
           where l.name = 'Lichtung'
             and sdo_anyinteract(b.geo, l.geo) = 'TRUE') as mit_sekundaerfilter]');
 
@@ -454,8 +465,8 @@ select name,
                     else 'knoechlein'
                end,
                b.geo.get_wkt()
-          from baum b
-          cross join flaeche l
+          from baum b,
+               flaeche l
           where l.name = 'Lichtung'
             and sdo_filter(b.geo, l.geo) = 'TRUE')
   order by ebene, reihenfolge]');
@@ -477,8 +488,8 @@ begin
     where statement_id = 'baeume';
   execute immediate q'~explain plan set statement_id = 'baeume' for
 select count(*) as baeume
-  from baum b
-  cross join ort h
+  from baum b,
+       ort h
   where h.name = 'Hexenhaus'
     and sdo_within_distance(b.geo, h.geo, 'distance=50') = 'TRUE'~';
   select json_object('items' value json_arrayagg(json_object('planzeile' value plan_table_output) returning clob)
@@ -506,8 +517,8 @@ begin
     where statement_id = 'baeume-funktion';
   execute immediate q'~explain plan set statement_id = 'baeume-funktion' for
 select count(*) as baeume
-  from baum b
-  cross join ort h
+  from baum b,
+       ort h
   where h.name = 'Hexenhaus'
     and sdo_geom.sdo_distance(b.geo, h.geo, pa_geo.toleranz()) <= 50~';
   select json_object('items' value json_arrayagg(json_object('planzeile' value plan_table_output) returning clob)
