@@ -1,5 +1,5 @@
 -- Legt den Demo-Benutzer DOAG_SPATIAL an.
--- Ausführen als SYS in FREEPDB1. Das Kennwort fragt das Skript beim Ausführen ab.
+-- Ausführen als DBA in der Pluggable Database der Demo. Das Kennwort fragt das Skript beim Ausführen ab.
 
 create user doag_spatial identified by "&kennwort_doag_spatial"
   default tablespace users

@@ -1,5 +1,5 @@
--- ORDS-Modul „folien“: liefert alle Live-Daten der Folien unter http://localhost:8080/ords/doag_spatial/folien/...
--- Ausführen als DOAG_SPATIAL nach 03_maerchendaten.sql. Wiederholbar: define_module ersetzt das Modul samt Endpunkten.
+-- ORDS-Modul „folien“: liefert alle Live-Daten der Folien unter <ORDS-Adresse>/doag_spatial/folien/...
+-- Ausführen als DOAG_SPATIAL nach 04_laender.sql. Wiederholbar: define_module ersetzt das Modul samt Endpunkten.
 -- Die Abfragen sind dieselben wie auf den Folien; Kartenendpunkte liefern je Zeile name und wkt (SRID 25832).
 
 begin

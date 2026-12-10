@@ -1,8 +1,9 @@
 # Hänsel und Gretel im Geodatenwald – Oracle Spatial Grundlagen
 
-Begleitmaterial zum Vortrag auf der DOAG 2026 in Nürnberg.
+Folien, Datenbankskripte und Begleitmaterial zum Vortrag auf der DOAG 2026 Konferenz + Ausstellung in Nürnberg.
+Alles läuft lokal: eine eigene Oracle-Datenbank mit ORDS, ein kleiner Webserver und ein Browser genügen.
 
-- **Termin:** Donnerstag, 19.11.2026, 12:00–12:45, Raum Singapur
+- **Vortrag:** Donnerstag, 19.11.2026, DOAG 2026, Nürnberg
 - **Vortragende:** Knut Göttling (Enignum AI), Karin Patenge (Oracle Global Services Germany)
 - **Format:** Standard Session (45 Min.), Einstieg, Schwerpunkt Coding
 
@@ -30,11 +31,11 @@ Spatial Queries, Geometrien
 Vortrag/
 ├── Folien.html            -- Folien als lokale Webseite; Karten und Abfrageergebnisse kommen live per ORDS
 ├── Folien.pdf             -- dieselben Folien als PDF mit eingefrorenen Ergebnissen, ohne Datenbank lesbar
-├── start.cmd              -- startet den lokalen Webserver und öffnet die Folien
-└── assets/                -- Fotos, Szenenbilder, Erzählerstimme und Bibliotheken der Folien (ohne Internetzugriff lauffähig)
+├── start.cmd              -- Windows: startet den lokalen Webserver und öffnet die Folien
+└── assets/                -- Fotos, Szenenbilder und Erzählerstimme der Folien (ohne Internetzugriff lauffähig)
 Datenbank/
-├── 00_zuruecksetzen.sql   -- als SYS: löscht den Benutzer DOAG_SPATIAL samt allen Objekten
-├── 01_benutzer.sql        -- als SYS: legt den Benutzer DOAG_SPATIAL an (fragt das Kennwort ab)
+├── 00_zuruecksetzen.sql   -- als DBA: löscht den Benutzer DOAG_SPATIAL samt allen Objekten
+├── 01_benutzer.sql        -- als DBA: legt den Benutzer DOAG_SPATIAL an (fragt das Kennwort ab)
 ├── pa_geo.pck             -- Package mit der zentralen Toleranz
 ├── 02_tabellen.sql        -- Tabellen ort, weg, flaeche, baum, land mit Metadaten und Spatial Indizes
 ├── 03_maerchendaten.sql   -- Wald, See, Lichtung, Orte, Wege und rund 100 000 Bäume
@@ -45,25 +46,99 @@ Datenbank/
 
 ## Voraussetzungen
 
-- Oracle AI Database 26ai (lokal, z. B. 26ai Free) mit ORDS unter `http://localhost:8080/ords/`
-- Python 3 für den lokalen Webserver
-- Ein aktueller Browser
+1. **Oracle AI Database 26ai**, zum Beispiel die kostenlose Ausgabe Oracle AI Database 26ai Free. Oracle Spatial ist
+   in allen Editionen ohne Zusatzlizenz enthalten.
+2. **ORDS** (Oracle REST Data Services), an diese Datenbank angebunden. Die Folien erwarten ORDS unter
+   `http://localhost:8080/ords/`; eine andere Adresse lässt sich einstellen (siehe „Folien zeigen“).
+3. **SQLcl, SQL\*Plus oder SQL Developer** zum Ausführen der Skripte. Die Skripte beenden PL/SQL-Blöcke mit `/`, und
+   `01_benutzer.sql` fragt das Kennwort über eine Ersetzungsvariable ab.
+4. **Python 3** für den lokalen Webserver.
+5. Ein aktueller Browser.
 
-## Einrichten
+## Datenbank einrichten
 
-In FREEPDB1 der Reihe nach ausführen: `00_zuruecksetzen.sql` und `01_benutzer.sql` als SYS, danach als DOAG_SPATIAL
-`pa_geo.pck`, `02_tabellen.sql`, `03_maerchendaten.sql` (höchstens einige Minuten), `04_laender.sql`, `05_ords.sql`
-und `06_pruefung.sql`.
+Alle Skripte laufen in der Pluggable Database, in der die Demo liegen soll. Bei Oracle AI Database 26ai Free heißt sie
+standardmäßig `FREEPDB1`. Der Benutzer DOAG_SPATIAL legt seine Daten im Tablespace `USERS` ab; heißt er in der eigenen
+Datenbank anders, ist das in `01_benutzer.sql` anzupassen.
 
-## Folien ohne Installation
+Ausführen im Ordner `Datenbank`, der Reihe nach:
 
-`Vortrag\Folien.pdf` enthält alle Folien mit den Ergebnissen eines Laufs auf der Demo-Datenbank. Es braucht weder
-Datenbank noch Webserver.
+1. Als Benutzer mit DBA-Rechten, etwa SYS:
+   1. `00_zuruecksetzen.sql` – beendet offene Sitzungen von DOAG_SPATIAL und löscht den Benutzer, falls es ihn gibt.
+      Nur in einer Demo-Datenbank ausführen.
+   2. `01_benutzer.sql` – legt DOAG_SPATIAL an und fragt dessen Kennwort ab.
+2. Als DOAG_SPATIAL:
+   1. `pa_geo.pck`
+   2. `02_tabellen.sql`
+   3. `03_maerchendaten.sql` – dauert einige Minuten, fast nur wegen der Bäume
+   4. `04_laender.sql` – dauert bis zu zwei Minuten
+   5. `05_ords.sql` – meldet das Schema bei ORDS an und legt das Modul „folien“ an
+   6. `06_pruefung.sql` – in jeder Zeile muss die Spalte `ok` „ja“ zeigen
+
+Beispiel mit SQLcl; `<pdb>` ist der Name der Pluggable Database, Rechner und Port sind an die eigene Installation anzupassen:
+
+```
+cd Datenbank
+sql sys@//localhost:1521/<pdb> as sysdba
+@00_zuruecksetzen.sql
+@01_benutzer.sql
+connect doag_spatial@//localhost:1521/<pdb>
+@pa_geo.pck
+@02_tabellen.sql
+@03_maerchendaten.sql
+@04_laender.sql
+@05_ords.sql
+@06_pruefung.sql
+```
+
+Danach liefert `http://localhost:8080/ords/doag_spatial/folien/elternhaus` im Browser eine kurze JSON-Antwort. Kommt
+stattdessen eine Fehlerseite, ist ORDS nicht an diese Pluggable Database angebunden oder `05_ords.sql` fehlt.
+
+Für einen Neuanfang die ganze Reihe von vorn ausführen: `00_zuruecksetzen.sql` löscht dabei alles Bisherige.
 
 ## Folien zeigen
 
-`Vortrag\start.cmd` starten. Es öffnet die Folien unter `http://localhost:8765/Folien.html`. Als Datei geöffnet
-(Doppelklick auf `Folien.html`) lehnt ORDS die Abrufe ab, weil der Browser dann keine Herkunft mitschickt.
+Die Folien müssen über einen Webserver geöffnet werden. Als Datei geöffnet (Doppelklick auf `Folien.html`) schickt
+der Browser keine Herkunft mit, und ORDS lehnt die Abrufe ab.
 
-Tasten: Pfeiltasten oder Leertaste blättern, `F` Vollbild, `Enter` Uhr starten und einblenden
-(zu Beginn des Vortrags), `T` Soll- und Ist-Zeit ein- oder ausblenden, `R` Uhr zurück auf 0:00, `E` Erzähler der Kapitelfolie noch einmal, `Z` Zaubersprüche hell oder dunkel (der Browser merkt sich die Wahl).
+1. **Windows:** `Vortrag\start.cmd` starten. Es startet den Webserver in einem minimierten Fenster und öffnet
+   `http://localhost:8765/Folien.html`. Schließt man das Fenster, ist der Webserver beendet.
+2. **macOS und Linux:** im Hauptordner des Repositorys
+
+   ```
+   python3 -m http.server 8765 --bind 127.0.0.1 --directory Vortrag
+   ```
+
+   ausführen und `http://localhost:8765/Folien.html` im Browser öffnen.
+
+Läuft ORDS unter einer anderen Adresse als `http://localhost:8080/ords/`, ist in `Vortrag/Folien.html` die Zeile
+`const ORDS_BASE = 'http://localhost:8080/ords/doag_spatial/folien/';` anzupassen. Findet eine Folie die Datenbank
+nicht, zeigt sie „Keine Verbindung zur Datenbank“.
+
+Die Folien sind für ein Browserfenster von 1920 × 1080 Pixeln gestaltet. Ist das Fenster kleiner oder steht die
+Bildschirmskalierung über 100 %, laufen Texte über; dann hilft es, die Ansicht im Browser zu verkleinern, etwa auf
+67 %.
+
+Tasten:
+
+1. Pfeiltasten oder Leertaste: blättern
+2. `F`: Vollbild
+3. `Enter`: Uhr starten und einblenden (zu Beginn des Vortrags)
+4. `T`: Soll- und Ist-Zeit ein- oder ausblenden
+5. `R`: Uhr zurück auf 0:00
+6. `E`: Erzähler der Kapitelfolie noch einmal abspielen
+7. `Z`: Zaubersprüche hell oder dunkel (der Browser merkt sich die Wahl)
+
+Auf den Kapitelfolien liest eine Erzählerstimme den Märchentext vor. Der Browser spielt Ton erst ab, nachdem man
+einmal in die Seite geklickt hat.
+
+## Folien ohne Installation
+
+`Vortrag/Folien.pdf` enthält alle Folien mit den Ergebnissen eines Laufs auf der Demo-Datenbank. Es braucht weder
+Datenbank noch Webserver.
+
+## Quellen
+
+1. **Ländergrenzen:** Natural Earth, 1:110 Mio., gemeinfrei (naturalearthdata.com)
+2. **Szenenbilder:** eigene Illustrationen von Karin Patenge
+3. **Erzählerstimme:** erzeugt mit der Sprachsynthese Piper und der Stimme „Thorsten“ (`de_DE-thorsten-high`, CC0)

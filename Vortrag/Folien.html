@@ -93,6 +93,8 @@
   td.wrap { word-break: break-all; font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; }
   /* Zeilen abwechselnd hinterlegt */
   table.wechsel tbody tr:nth-child(odd) td { background: var(--bg-card); }
+  /* zwei Tabellen nebeneinander: senkrechter Strich vor der zweiten Hälfte */
+  table.zweiteilig tr > :nth-child(3) { border-left: 2px solid var(--fg-muted); }
   /* Spaltenköpfe der Live-Tabellen sind Spaltennamen aus dem SQL und stehen deshalb in Codeschrift */
   .live.table th { font-family: ui-monospace, Consolas, monospace; font-weight: 600; }
 
@@ -254,6 +256,7 @@
   }
   .live.map { height: 52vh; }
   .live.map.small { height: 30vh; }
+  .live.map.mittel { height: 44vh; }
   .live.map.tall { height: 74vh; }
   .live.table { padding: 0.2em 0.6em; overflow: auto; max-height: 40vh; }
   .live svg { width: 100%; height: 100%; display: block; }
@@ -512,7 +515,7 @@
     <div class="bloecke">
       <div>
         <h3>Spatial steckt schon in der Datenbank</h3>
-        <ul class="small">
+        <ul class="big">
           <li>Geodaten sind Geschäftsdaten: Kunden, Filialen, Leitungen, Grundstücke, Fahrzeuge.</li>
           <li>Oracle Spatial ist seit Dezember 2019 ohne Zusatzlizenz in allen Editionen enthalten,
               auch in Autonomous Database und Oracle AI Database 26ai Free.</li>
@@ -589,7 +592,7 @@ create type sdo_geometry as object (
   sdo_point      sdo_point_type,       -- x, y, z: nur für einen einzelnen Punkt
   sdo_elem_info  sdo_elem_info_array,  -- Aufbau von Linien und Flächen (→ Folie 18)
   sdo_ordinates  sdo_ordinate_array);  -- alle Koordinaten von Linien und Flächen (→ Folie 18)</pre>
-    <div class="grid-2" style="grid-template-columns: 1fr 2.3fr;">
+    <div class="grid-2" style="grid-template-columns: 1fr 1.8fr;">
       <div>
         <h3>Der Geometrietyp <code class="inline">SDO_GTYPE</code>: vier Stellen</h3>
         <div class="dltt">
@@ -606,19 +609,19 @@ create type sdo_geometry as object (
       </div>
       <div>
         <h3>Arten der Geometrie: die Stellen TT</h3>
-        <table class="small" style="white-space: nowrap;">
-          <tr><th>TT</th><th>Art</th><th>englisch</th><th>2D</th>
-              <th>TT</th><th>Art</th><th>englisch</th><th>2D</th></tr>
-          <tr><td>00</td><td>unbekannt</td><td>UNKNOWN_GEOMETRY</td><td class="num">2000</td>
-              <td>05</td><td>mehrere Punkte</td><td>MULTIPOINT</td><td class="num">2005</td></tr>
-          <tr><td>01</td><td>Punkt</td><td>POINT</td><td class="num">2001</td>
-              <td>06</td><td>mehrere Linien</td><td>MULTILINE, MULTICURVE</td><td class="num">2006</td></tr>
-          <tr><td>02</td><td>Linie</td><td>LINE, CURVE</td><td class="num">2002</td>
-              <td>07</td><td>mehrere Polygone</td><td>MULTIPOLYGON, MULTISURFACE</td><td class="num">2007</td></tr>
-          <tr><td>03</td><td>Polygon</td><td>POLYGON, SURFACE</td><td class="num">2003</td>
-              <td>08</td><td>Körper</td><td>SOLID</td><td class="num">3008</td></tr>
-          <tr><td>04</td><td>Sammlung</td><td>COLLECTION</td><td class="num">2004</td>
-              <td>09</td><td>mehrere Körper</td><td>MULTISOLID</td><td class="num">3009</td></tr>
+        <table class="small zweiteilig" style="white-space: nowrap;">
+          <tr><th>TT</th><th>Art</th>
+              <th>TT</th><th>Art</th></tr>
+          <tr><td>00</td><td>UNKNOWN_GEOMETRY</td>
+              <td>05</td><td>MULTIPOINT</td></tr>
+          <tr><td>01</td><td>POINT</td>
+              <td>06</td><td>MULTILINE, MULTICURVE</td></tr>
+          <tr><td>02</td><td>LINE, CURVE</td>
+              <td>07</td><td>MULTIPOLYGON, MULTISURFACE</td></tr>
+          <tr><td>03</td><td>POLYGON, SURFACE</td>
+              <td>08</td><td>SOLID</td></tr>
+          <tr><td>04</td><td>COLLECTION</td>
+              <td>09</td><td>MULTISOLID</td></tr>
         </table>
       </div>
     </div>
@@ -803,42 +806,42 @@ select o.geo.get_wkt() as wkt,
   <!-- ============================================================ -->
   <section class="slide" data-duration="1:30">
     <h2 class="kopf">Ein Haus, drei Zahlenpaare</h2>
-    <div class="grid-2">
-      <div>
-        <h3>Das Elternhaus in drei Koordinatensystemen</h3>
+    <div class="bloecke">
+      <div class="grid-2">
+        <div>
+          <h3>Das Elternhaus in drei Koordinatensystemen</h3>
 <pre class="sql">select s.column_value as srid,
        sdo_cs.transform(o.geo, s.column_value).get_wkt() as wkt
   from ort o,
        table(sys.odcinumberlist(25832, 4326, 3857)) s
   where o.name = 'Elternhaus';</pre>
-        <div class="live table" data-endpoint="elternhaus-srid" data-view="table"
-             data-options='{"plain": ["srid"]}'></div>
+          <div class="live table" data-endpoint="elternhaus-srid" data-view="table"
+               data-options='{"plain": ["srid"]}'></div>
+        </div>
+        <div>
+          <h3>Die drei Koordinatensysteme</h3>
+          <dl class="glossary" style="margin: 0;">
+            <dt>SRID 25832: UTM Zone 32N &ndash; Meter</dt>
+            <dd>Die amtlichen Koordinaten in Deutschland, etwa im Liegenschaftskataster. Rechnet in Metern und
+                eignet sich zum Messen. Unsere Märchendaten sind so gespeichert.</dd>
+            <dt>SRID 4326: WGS 84 &ndash; Grad</dt>
+            <dd>Geografische Länge und Breite, wie GPS und GeoJSON sie liefern.</dd>
+            <dt>SRID 3857: Web-Mercator &ndash; Meter auf der Karte</dt>
+            <dd>Die Projektion fast aller Webkarten. Gut zum Anzeigen, schlecht zum Messen.</dd>
+          </dl>
+        </div>
       </div>
+      <p class="big">Die Längengrade teilen die Erde wie Melonenstücke: am Äquator breit, zu den Polen hin spitz.
+         Deshalb ist 1 Grad nach Osten (x) bei Nürnberg nur 72,4 km breit, 1 Grad nach Norden (y) dagegen überall
+         etwa 111 km.</p>
       <div>
-        <h3>Die drei Koordinatensysteme</h3>
-        <dl class="glossary" style="margin: 0;">
-          <dt>SRID 25832: ETRS89 / UTM Zone 32N &ndash; Meter</dt>
-          <dd><strong>ETRS89</strong> (European Terrestrial Reference System 1989) ist an die eurasische
-              Kontinentalplatte gebunden: Punkte in Europa behalten ihre Koordinaten. Zu WGS 84 sind es
-              inzwischen knapp 1 m Unterschied.</dd>
-          <dd><strong>UTM</strong> (Universal Transverse Mercator) teilt die Erde in 60 Zonen zu je 6° Länge und
-              bildet jede Zone für sich auf die Ebene ab. Deutschland liegt in den Zonen 32 und 33.</dd>
-          <dt>SRID 4326: WGS 84 &ndash; Grad</dt>
-          <dd><strong>WGS 84</strong> (World Geodetic System 1984) ist das weltweite Koordinatensystem des
-              US-Verteidigungsministeriums, die Grundlage von GPS und GeoJSON.</dd>
-          <dt>SRID 3857: Web-Mercator &ndash; „Meter“</dt>
-          <dd>Die Mercator-Projektion auf einer Kugel, 2005 mit Google Maps eingeführt und heute die Projektion
-              fast aller Webkarten. Gut zum Anzeigen, schlecht zum Messen.</dd>
-          <dd class="note" style="margin-top: 0.8em;">Ein Breitengrad ist überall etwa 111 km lang, ein Längengrad
-              bei Nürnberg nur 72,4 km.</dd>
-        </dl>
+        <div class="hexe">
+          Länge und Breite vertauscht: Aus 11,20° O &middot; 49,46° N wird 49,46° O &middot; 11,20° N &ndash;
+          das Elternhaus steht bei Bosaso in Somalia.
+          <div class="live table" data-endpoint="hexe-somalia" data-view="table"
+               data-options='{"plain": ["x_laenge", "y_breite"]}' style="margin-top: 0.4em;"></div>
+        </div>
       </div>
-    </div>
-    <div class="hexe" style="margin-top: 1.2em;">
-      Länge und Breite vertauscht: Aus 11,20° O &middot; 49,46° N wird 49,46° O &middot; 11,20° N &ndash;
-      das Elternhaus steht bei Bosaso in Somalia.
-      <div class="live table" data-endpoint="hexe-somalia" data-view="table"
-           data-options='{"plain": ["x_laenge", "y_breite"]}' style="margin-top: 0.4em;"></div>
     </div>
   </section>
 
@@ -875,25 +878,27 @@ select o.geo.get_wkt() as wkt,
   <!-- ============================================================ -->
   <section class="slide" data-duration="1:00">
     <h2 class="kopf">Wie stark verzerren Projektionen die Flächen?</h2>
-    <p>Wir messen dieselbe Fläche zweimal: auf der Erde und auf der Karte. Der Unterschied zeigt, wie stark eine
-       Projektion Flächen vergrößert.</p>
-    <div class="grid-2">
-      <div>
-        <h3>Ein Kreis mit 500 km Radius bei Nürnberg</h3>
-        <div class="live table" data-endpoint="kreisflaechen" data-view="table"
-             data-options='{"plain": ["srid"], "units": {"flaeche": "km²", "abweichung": "%"}}'></div>
-        <p class="note">Echte Fläche des Kreises: π &times; 500² = 785&#8239;398 km²</p>
-      </div>
-      <div>
-        <h3>Grönland und Kongo in Web-Mercator</h3>
-        <div class="live table" data-endpoint="groenland-kongo" data-view="table"
-             data-options='{"units": {"echte_flaeche": "km²", "web_mercator": "km²", "abweichung": "%"}}'></div>
-        <div class="live map small" data-endpoint="weltkarte?srid=3857" data-view="map"
-             data-options='{"defaultKind": "land", "margin": 0.01, "exclude": ["Kreis"]}'></div>
-        <p class="legende">
-          <span><i style="background: #0ea5e9;"></i>Grönland</span>
-          <span><i style="background: #f59e0b;"></i>Demokratische Republik Kongo</span>
-        </p>
+    <div class="bloecke">
+      <p>Wir messen dieselbe Fläche zweimal: auf der Erde und auf der Karte. Der Unterschied zeigt, wie stark eine
+         Projektion Flächen vergrößert.</p>
+      <div class="grid-2">
+        <div>
+          <h3>Ein Kreis mit 500 km Radius bei Nürnberg</h3>
+          <div class="live table" data-endpoint="kreisflaechen" data-view="table"
+               data-options='{"plain": ["srid"], "units": {"flaeche": "km²", "abweichung": "%"}}'></div>
+          <p class="note">Echte Fläche des Kreises: π &times; 500² = 785&#8239;398 km²</p>
+        </div>
+        <div>
+          <h3>Grönland und Kongo in Web-Mercator</h3>
+          <div class="live table" data-endpoint="groenland-kongo" data-view="table"
+               data-options='{"units": {"echte_flaeche": "km²", "web_mercator": "km²", "abweichung": "%"}}'></div>
+          <div class="live map mittel" data-endpoint="weltkarte?srid=3857" data-view="map"
+               data-options='{"defaultKind": "land", "margin": 0.01, "exclude": ["Kreis"]}'></div>
+          <p class="legende">
+            <span><i style="background: #0ea5e9;"></i>Grönland</span>
+            <span><i style="background: #f59e0b;"></i>Demokratische Republik Kongo</span>
+          </p>
+        </div>
       </div>
     </div>
   </section>
